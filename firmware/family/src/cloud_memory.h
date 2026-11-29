@@ -7,8 +7,13 @@ constexpr bool cloudMemoryReady(uint32_t freeBytes,uint32_t largestBlock){
  return freeBytes>=CLOUD_FREE_RESERVE&&largestBlock>=CLOUD_LARGEST_RESERVE;
 }
 
-// Leave room for allocator metadata and concurrent serial/Wi-Fi work.
-// A fixed 48000-byte JSON pool fails when the largest free block is only 47 KB.
+// The reported largest block is not a promise: Wi-Fi tasks can allocate between
+// measurement and malloc. An observed maxBlock of ~42 KB still failed a ~40 KB
+// allocation (ArduinoJson capacity=0). Keep substantial headroom, and cap at
+// 24 KiB for the currently supported <=22 KiB serialized configuration.
+constexpr uint32_t CLOUD_JSON_MAX=24576, CLOUD_JSON_HEADROOM=8192;
 constexpr uint32_t cloudResponseCapacity(uint32_t largestBlock){
- return largestBlock<6144?0:(largestBlock-2048<48000?largestBlock-2048:48000);
+ if(largestBlock<=CLOUD_JSON_HEADROOM+8192)return 0;
+ const uint32_t available=largestBlock-CLOUD_JSON_HEADROOM;
+ return available<CLOUD_JSON_MAX?available:CLOUD_JSON_MAX;
 }
