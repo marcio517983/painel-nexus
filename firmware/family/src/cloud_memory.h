@@ -12,7 +12,7 @@ constexpr bool cloudMemoryReady(uint32_t freeBytes,uint32_t largestBlock){
 // allocation (ArduinoJson capacity=0). Keep substantial headroom, and cap at
 // 24 KiB for the currently supported <=22 KiB serialized configuration.
 constexpr uint32_t CLOUD_JSON_MAX=24576, CLOUD_JSON_HEADROOM=8192;
-constexpr uint32_t cloudResponseCapacity(uint32_t largestBlock){
+inline uint32_t cloudResponseCapacity(uint32_t largestBlock){
  if(largestBlock<=CLOUD_JSON_HEADROOM+8192)return 0;
  const uint32_t available=largestBlock-CLOUD_JSON_HEADROOM;
  return available<CLOUD_JSON_MAX?available:CLOUD_JSON_MAX;
