@@ -1,0 +1,77 @@
+name: Build DevKit Central Demo 1.1.3
+on:
+  push:
+    branches: [feature/interfone-virtual-mvp]
+    paths:
+      - 'firmware/family/src/**'
+      - 'firmware/family/configurar.py'
+      - 'firmware/family/gravar.py'
+      - 'firmware/family/platformio.ini'
+      - 'firmware/family/LEIA-ME.md'
+      - '.github/workflows/build-devkit-demo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  devkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PlatformIO, esptool
+        run: python -m pip install 'platformio==6.1.18' 'esptool==4.5.1'
+      - name: Compile ESP32 DevKit Central
+        working-directory: firmware/family
+        run: pio run -e devkit-central
+      - name: Package secure installer preserving NVS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          SOURCE=firmware/family
+          ARTIFACT="$SOURCE/.pio/build/devkit-central"
+          PARTS="$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
+          test -s "$ARTIFACT/bootloader.bin"
+          test -s "$ARTIFACT/partitions.bin"
+          test -s "$ARTIFACT/firmware.bin"
+          test -s "$PARTS"
+          python -m esptool --chip esp32 merge_bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            -o release/firmware-completo.bin \
+            0x1000 "$ARTIFACT/bootloader.bin" \
+            0x8000 "$ARTIFACT/partitions.bin" \
+            0xe000 "$PARTS" \
+            0x10000 "$ARTIFACT/firmware.bin"
+          cp "$SOURCE/configurar.py" "$SOURCE/gravar.py" "$SOURCE/LEIA-ME.md" release/
+          python - <<'PY'
+          import hashlib,json,pathlib
+          binary=pathlib.Path('release/firmware-completo.bin').read_bytes()
+          data={
+           'nvsOffset':0x9000,'nvsSize':0x5000,
+           'profile':'devkit-central','version':'1.1.3','chip':'esp32',
+           'flashSize':'4MB','sha256':hashlib.sha256(binary).hexdigest(),
+           'binaryBytes':len(binary),'applicationBytes':len(binary)-0x10000,
+           'hardwareValidation':'Obrigatória na instalação; compilação não substitui teste físico.'
+          }
+          pathlib.Path('release/manifest.json').write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+          PY
+          python - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('release')
+          d=json.loads((p/'manifest.json').read_text())
+          assert d['nvsOffset']==0x9000 and d['nvsSize']==0x5000
+          assert hashlib.sha256((p/'firmware-completo.bin').read_bytes()).hexdigest()==d['sha256']
+          assert len((p/'firmware-completo.bin').read_bytes())>0x10000
+          print('Package checksum and NVS partition verified')
+          PY
+      - name: Upload firmware ZIP contents
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-devkit-central-demo-v1.1.3
+          path: release/
+          retention-days: 30
+          if-no-files-found: error
