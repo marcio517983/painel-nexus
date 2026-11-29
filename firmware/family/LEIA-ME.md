@@ -82,3 +82,17 @@ A central serializa e libera o documento de envio antes de iniciar TLS, e encerr
 ### Centrais DevKit 1.1.2
 
 A resposta HTTPS usa um pool JSON limitado ao maior bloco livre menos 2 KB, até 48 KB. Evita falha de alocação fixa de 48 KB com blocos de 42–47 KB observados no DevKit. Falha de parsing continua impedindo processamento de comandos; CLOUD_OK identifica resposta validada, enquanto HTTPS 200 sozinho confirma apenas a resposta HTTP. Conferir na placa a sincronização e estabilidade após gravar.
+
+## DevKit Central 1.1.3 — condomínio fixo de demonstração
+
+Corrigida a validação do provisionamento para o cliente `controws-demo-5casas` e para domínios HTTPS de prévia do projeto Controws na Vercel. O token da central segue sendo individual e de 64 caracteres hexadecimais. Não é necessário trocar senhas de usuários. Não editar o `provision.json` manualmente.
+
+**Importante:** o binário 1.1.2 rejeita o cadastro de demonstração. O novo código `configurar.py`, isoladamente, não corrige o firmware antigo. Grave primeiro o binário 1.1.3 e depois configure a COM4.
+
+**Compilação**: o workflow `.github/workflows/build-devkit-demo.yml` compila `devkit-central` usando PlatformIO, constrói `firmware-completo.bin` e publica o artefato `nexus-devkit-central-demo-v1.1.3` na aba GitHub Actions. Ele gera `manifest.json` com SHA-256 do binário compilado e empacota os scripts `gravar.py` e `configurar.py`. **Não use** o ZIP público antigo da Vercel `/firmwares/devkit-central.zip`: é a versão anterior.
+
+O novo pacote conserva NVS ao gravar: `python gravar.py --porta COM4`. Mantenha todos os relés fisicamente desconectados. Em seguida, na mesma pasta do `provision.json`, execute `python configurar.py --arquivo provision.json --porta COM4`. Se o utilitário perguntar quais saídas e reeds estão conectados, pressione Enter para **nenhum** e escolha **N** na entrada da bomba. Wi-Fi 2,4 GHz é obrigatório.
+
+**Atenção para o link de prévia:** se a Vercel alterar o domínio entre implantações, o token permanece válido para o mesmo banco autorizado, mas a central continuará chamando o domínio do arquivo de provisionamento. Antes de distribuir QR Codes definitivos, estabelecer um domínio fixo. Se houver proteção de acesso na prévia Vercel, ela também poderá bloquear a central; investigar HTTP 401/403 sem desativar autenticação indiscriminadamente.
+
+O GPIO 35 de alarme da bomba ainda não foi implementado como telemetria independente nesta versão. O acesso de teste permanece desabilitado no Master até os ensaios elétricos.
