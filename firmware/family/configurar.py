@@ -14,7 +14,7 @@ def valid_cloud(value):
  except ValueError:return False
  if u.scheme!='https' or u.username or u.password or u.port or u.path or u.query or u.fragment:return False
  host=u.hostname or ''
- return host=='painel-nexus-nexus-iot.vercel.app' or bool(re.fullmatch(r'painel-nexus-nexus-[a-z0-9-]+-controws-iot\\.vercel\\.app',host))
+ return host=='painel-nexus-nexus-iot.vercel.app' or bool(re.fullmatch(r'painel-nexus-nexus-[a-z0-9-]+-controws-iot[.]vercel[.]app',host))
 def valid_gateway(value):
  return isinstance(value,str) and bool(re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',value))
 def valid_token(value):
