@@ -19,7 +19,7 @@
 #include "cloud_memory.h"
 #include "cloud_response.h"
 #include <freertos/timers.h>
-constexpr const char* VERSION="1.1.2";
+constexpr const char* VERSION="1.1.3";
 struct Peer {String id;uint8_t mac[6],key[16];uint32_t boot=0,seq=0,seen=0;int state=-1,level=-1,pump=-1;String pending,pendingActor;uint32_t pendingAt=0;};
 struct Rx {uint8_t mac[6];NxPacket p;};
 struct Session {String token,userId,csrf,credential;uint32_t until=0;};
@@ -94,7 +94,31 @@ Serial.printf("CLOUD_OK: resposta validada | revision=%u | jsonPool=%u\n",revisi
 }else{Serial.printf("CLOUD_ERROR: JSON invalido ou sem memoria (%s) | jsonPool=%u | capacity=%u\n",parseError.c_str(),responseCapacity,unsigned(d.capacity()));}}vTaskDelay(pdMS_TO_TICKS(4000));}}
 
 String serialBuffer;
-bool validProvision(JsonVariant d){return d["cloudUrl"]=="https://painel-nexus-nexus-iot.vercel.app"&&d["gatewayId"].as<String>().length()==36&&d["gatewayToken"].as<String>().length()==64&&d["profile"]==NX_PROFILE&&d["wifiSsid"].as<String>().length()>0&&d["wifiPassword"].is<String>();}
+bool validCloudTarget(const String& url){
+ if(url=="https://painel-nexus-nexus-iot.vercel.app")return true;
+ const String prefix="https://painel-nexus-nexus-";
+ const String suffix="-controws-iot.vercel.app";
+ if(url.length()>160||!url.startsWith(prefix)||!url.endsWith(suffix))return false;
+ String middle=url.substring(prefix.length(),url.length()-suffix.length());
+ if(!middle.length()||middle.length()>80)return false;
+ for(size_t i=0;i<middle.length();i++){char ch=middle[i];if(!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='-'))return false;}
+ return true;
+}
+bool validGatewayId(const String& id){
+ if(!id.length()||id.length()>64)return false;
+ for(size_t i=0;i<id.length();i++){char ch=id[i];if(!((ch>='a'&&ch<='z')||(ch>='A'&&ch<='Z')||(ch>='0'&&ch<='9')||ch=='-'||ch=='_'))return false;}
+ return true;
+}
+bool validGatewayToken(const String& token){
+ if(token.length()!=64)return false;
+ for(size_t i=0;i<token.length();i++){char ch=token[i];if(!((ch>='a'&&ch<='f')||(ch>='A'&&ch<='F')||(ch>='0'&&ch<='9')))return false;}
+ return true;
+}
+bool validProvision(JsonVariant d){
+ return validCloudTarget(d["cloudUrl"].as<String>())&&validGatewayId(d["gatewayId"].as<String>())
+  &&validGatewayToken(d["gatewayToken"].as<String>())&&d["profile"]==NX_PROFILE
+  &&d["wifiSsid"].as<String>().length()>0&&d["wifiPassword"].is<String>();
+}
 void readSerial(){while(Serial.available()){char c=Serial.read();if(c=='\r')continue;if(c!='\n'){if(serialBuffer.length()<8192)serialBuffer+=c;else serialBuffer="";continue;}
  if(serialBuffer=="INFO"){DynamicJsonDocument d(512);d["profile"]=NX_PROFILE;d["mac"]=WiFi.macAddress();d["channel"]=WiFi.status()==WL_CONNECTED?WiFi.channel():0;String out;serializeJson(d,out);Serial.println("INFO "+out);}
  else if(serialBuffer.startsWith("PAIR_CENTRAL ")){
@@ -114,5 +138,5 @@ void setup(){Serial.begin(115200);
  if(deserializeJson(provision,prefs.getString("provision",""))||!validProvision(provision.as<JsonVariant>())){Serial.println("Aguardando configurar.py por USB. Rele desligado.");return;}
  deserializeJson(config,prefs.getString("config","{}"));revision=prefs.getUInt("revision",0);dirty=prefs.getBool("dirty",false);ca=String(NEXUS_ROOTS);
  WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);WiFi.begin(provision["wifiSsid"]|"",provision["wifiPassword"]|"");configTime(0,0,"pool.ntp.org","time.cloudflare.com");MDNS.begin("nexus-local");hubBegin();startWeb();if(xTaskCreatePinnedToCore(cloudTask,"cloud",18000,nullptr,1,nullptr,0)!=pdPASS){Serial.println("MEMORIA: nao foi possivel iniciar a conexao; saidas desligadas");return;}ready=true;
- Serial.println("NEXUS CENTRAL 1.1.2 | quatro acionadores, quatro reeds, monitor de bomba");}
+ Serial.println("NEXUS CENTRAL 1.1.3 | quatro acionadores, quatro reeds, monitor de bomba");}
 void loop(){static String lastIp;readSerial();ioTick();if(WiFi.status()==WL_CONNECTED&&lastIp!=WiFi.localIP().toString()){lastIp=WiFi.localIP().toString();Serial.println("WIFI_OK: "+lastIp);if(server)Serial.println("PORTAL_OK: https://"+lastIp);}if(!ready){delay(5);return;}{Lock lock;hubTick();for(int ch=0;ch<CHANNELS;ch++)if(outputDone[ch]){outputDone[ch]=false;outputBusy[ch]=false;if(results.size()<10){JsonObject r=results.as<JsonArray>().createNestedObject();r["id"]=relayCommand[ch];r["status"]="executed";r["message"]="Pulso local concluido; consulte o reed";}localEvent(relayActor[ch],"Execucao",relayDevice[ch],"Pulso concluido; posicao informada separadamente");relayCommand[ch]="";}}delay(5);}
