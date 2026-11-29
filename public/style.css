@@ -16,3 +16,32 @@
 .gate-light-closed.is-on .gate-led{background:#16a34a;border-color:#15803d;box-shadow:0 0 0 4px #22c55e22,0 0 12px #16a34a66}
 .gate-monitor-note{margin:0;color:var(--muted);font-size:11px}
 @media (max-width:420px){.gate-light{min-height:70px}}
+
+
+/* Master demo: primary access cards show visual state; details below are engineering-only. */
+.sensor-diagnostics{margin-top:20px}
+.sensor-diagnostics-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.sensor-diagnostics-head h2{margin:0 0 4px}
+.sensor-diagnostics-head .eyebrow{margin:0 0 5px}
+.sensor-diagnostics-head .muted{margin:0}
+.sensor-diagnostics-head .btn{width:auto}
+.diag-central-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#f5faf7;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:15px 0 0;font-size:12px}
+.diag-central-status>span:last-child{color:var(--muted)}
+.diag-status-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#dc2626;box-shadow:0 0 0 3px #fee2e2}
+.diag-status-dot.is-online{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}
+.diag-details{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.diag-details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:13px;font-weight:700;color:var(--ink)}
+.diag-details>summary::-webkit-details-marker{display:none}
+.diag-details>summary:before{content:'+';font-size:18px;font-weight:500;color:var(--green)}
+.diag-details[open]>summary:before{content:'−'}
+.diag-details>summary .muted{margin-left:auto;font-weight:400}
+.diag-details>summary:focus-visible{outline:3px solid #53b89c;outline-offset:-3px}
+.diag-rows{border-top:1px solid var(--line)}
+.diag-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.diag-row-title{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.diag-row-title>span{color:var(--muted);font-size:11px}
+.diag-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.diag-key,.diag-tags code{display:inline-block;border:1px solid var(--line);background:#f6f9f7;border-radius:6px;padding:4px 7px;font-size:11px;color:#38564e}
+.diag-tags code{color:#134d3d;background:#e9f4ed}
+.diag-details>p{padding:12px 16px;margin:0}
+@media(max-width:650px){.diag-row{grid-template-columns:1fr}.sensor-diagnostics-head .btn{width:100%}.diag-details>summary{align-items:flex-start;flex-direction:column}.diag-details>summary .muted{margin-left:0}}
