@@ -1,0 +1,60 @@
+/* NexusMaster — light operational theme, scoped to Master only. */
+.master-theme{--bg:#f5f7fa;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--green:#0f766e;--mint:#e6f5f1;--radius:12px;background:var(--bg)}
+.master-theme .shell{grid-template-columns:238px minmax(0,1fr)}
+.master-theme .sidebar{background:#fff;color:var(--muted);border-right:1px solid var(--line);padding:26px 16px}
+.master-theme .brand{color:var(--ink);font-size:20px}
+.master-theme .brand small{color:var(--muted);letter-spacing:1.2px;font-size:9px}
+.master-theme .mark{background:var(--green);color:#fff;box-shadow:0 0 10px #14b8a626}
+.master-theme .sidebar nav{margin-top:32px}
+.master-theme .navbtn{color:#475569;border:1px solid transparent;white-space:normal;line-height:1.4}
+.master-theme .navbtn:hover{background:#f1f5f9}
+.master-theme .navbtn.active{background:#ecfdf8;color:#0f766e;border-color:#99d9cd;box-shadow:0 0 8px #14b8a61a}
+.master-theme .side-note{color:var(--muted);border-color:var(--line);background:#f8fafc}
+.master-theme .topbar{height:64px;color:#475569;font-size:13px}
+.master-theme .content{padding:28px 32px 36px}
+.master-theme h1{font-size:26px;letter-spacing:-.65px}
+.master-theme h2{font-size:16px}
+.master-theme .heading{margin-bottom:20px}
+.master-theme .eyebrow{letter-spacing:1.3px}
+.master-theme .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.master-theme .metric,.master-theme .panel,.master-theme .device-card{border-radius:12px;box-shadow:0 2px 8px #1e293b06}
+.master-theme .metric{padding:18px 20px}
+.master-theme .metric>span{color:var(--muted);font-size:12px}
+.master-theme .metric-value{font-size:28px;color:var(--ink)}
+.master-theme .panel-head{padding:16px 20px}
+.master-theme th{background:#f8fafc;color:#64748b}
+.master-theme td{padding:14px 20px;border-color:var(--line)}
+.master-theme tbody tr:hover{background:#f8fafc}
+.master-theme .btn{border-radius:8px;min-height:36px;white-space:normal}
+.master-theme .btn.sm{min-height:32px}
+.master-theme .btn:not(:disabled):hover{background:#f0fdfa;border-color:#99d9cd}
+.master-theme .btn.primary:not(:disabled):hover{background:#115e59;color:#fff;box-shadow:0 0 10px #14b8a633}
+.master-theme .tabs{gap:8px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px; margin-bottom:18px}
+.master-theme .tab{padding:10px 12px;border:1px solid transparent;border-radius:7px}
+.master-theme .tab.active{background:#e6f5f1;border-color:#b5dfd6}
+.master-theme .device-grid{gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.master-theme .device-card{padding:17px;min-width:0;overflow-wrap:anywhere}
+.master-theme .device-card .top{gap:8px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+.master-theme .device-card .badge{white-space:normal}
+.master-theme .device-symbol{background:#e6f5f1;color:#0f766e;width:40px;height:40px}
+.master-theme .device-card .btn+.btn{margin-top:7px}
+.master-theme .device-card>.tiny{margin-top:9px}
+.master-theme .gate-light{min-height:64px;background:#f8fafc;border-color:var(--line);border-radius:9px}
+.master-theme .gate-light .gate-led{width:12px;height:12px;background:#cbd5e1;border:0;box-shadow:none}
+.master-theme .gate-light-open.is-on{background:#fff7f7;border-color:#f3b4b4;color:#991b1b}
+.master-theme .gate-light-closed.is-on{background:#f0fdf4;border-color:#a8dfbd;color:#166534}
+.master-theme .gate-light-open.is-on .gate-led{background:#dc2626;box-shadow:0 0 8px #dc262677}
+.master-theme .gate-light-closed.is-on .gate-led{background:#16a34a;box-shadow:0 0 8px #16a34a77}
+.master-theme .device-card[data-monitor-state="open"]{border-color:#f3b4b4;box-shadow:0 0 9px #ef44441c}
+.master-theme .device-card[data-monitor-state="closed"]{border-color:#a8dfbd;box-shadow:0 0 9px #16a34a1c}
+.master-theme .device-card[data-monitor-state="running"]{border-color:#7dd3fc;box-shadow:0 0 9px #0ea5e91c}
+.master-theme .device-card[data-monitor-state="unknown"]{border-color:var(--line);box-shadow:none}
+.master-theme .diag-central-status{background:#f8fafc}
+.master-theme .diag-status-dot:not(.is-online){background:#94a3b8;box-shadow:none}
+.master-theme .diag-status-dot.is-online{box-shadow:0 0 8px #16a34a55}
+.master-theme .diag-key{background:#f8fafc;color:#475569}
+.master-theme .footer{color:var(--muted)}
+@media(max-width:1100px){.master-theme .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.master-theme .shell{grid-template-columns:minmax(0,1fr)}.master-theme .sidebar{position:static;width:auto;inset:auto;padding:14px 18px;gap:10px;border-right:0;border-bottom:1px solid var(--line);height:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}.master-theme .sidebar .brand>div:last-child{display:block}.master-theme .sidebar nav{display:flex;flex-wrap:wrap;margin:0;gap:6px;flex:1 1 240px}.master-theme .navbtn{width:auto;flex:1;padding:9px 10px;justify-content:center;margin:0;font-size:12px}.master-theme .sidebar-bottom{display:none}.master-theme .main{grid-column:1}.master-theme .content{padding:20px}.master-theme .topbar{padding:0 20px;height:56px}}
+@media(max-width:560px){.master-theme .content{padding:16px 12px}.master-theme .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.master-theme .metric{padding:13px}.master-theme .metric:last-child{grid-column:1/-1}.master-theme .metric-value{font-size:24px}.master-theme .device-grid{grid-template-columns:minmax(0,1fr)}.master-theme .topbar{padding:0 12px;height:auto;min-height:56px;flex-wrap:wrap}.master-theme .sidebar{padding:12px}.master-theme .sidebar nav{flex-basis:100%}.master-theme .heading .actions{margin-top:10px}.master-theme .btn{min-height:40px}.master-theme .tab{min-height:40px}.master-theme h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.master-theme .gate-led{transition:none}}
