@@ -1,4 +1,4 @@
-name: Build DevKit Central Demo 1.1.4
+name: Build DevKit Central Demo 1.1.5
 on:
   push:
     branches: [feature/interfone-virtual-mvp]
@@ -52,7 +52,7 @@ jobs:
           binary=pathlib.Path('release/firmware-completo.bin').read_bytes()
           data={
            'nvsOffset':0x9000,'nvsSize':0x5000,
-           'profile':'devkit-central','version':'1.1.4','chip':'esp32',
+           'profile':'devkit-central','version':'1.1.5','chip':'esp32',
            'flashSize':'4MB','sha256':hashlib.sha256(binary).hexdigest(),
            'binaryBytes':len(binary),'applicationBytes':len(binary)-0x10000,
            'hardwareValidation':'Obrigatória na instalação; compilação não substitui teste físico.'
@@ -71,7 +71,7 @@ jobs:
       - name: Upload firmware ZIP contents
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-devkit-central-demo-v1.1.4
+          name: nexus-devkit-central-demo-v1.1.5
           path: release/
           retention-days: 30
           if-no-files-found: error
