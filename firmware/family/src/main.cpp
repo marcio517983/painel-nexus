@@ -19,7 +19,7 @@
 #include "cloud_memory.h"
 #include "cloud_response.h"
 #include <freertos/timers.h>
-constexpr const char* VERSION="1.1.3";
+constexpr const char* VERSION="1.1.4";
 struct Peer {String id;uint8_t mac[6],key[16];uint32_t boot=0,seq=0,seen=0;int state=-1,level=-1,pump=-1;String pending,pendingActor;uint32_t pendingAt=0;};
 struct Rx {uint8_t mac[6];NxPacket p;};
 struct Session {String token,userId,csrf,credential;uint32_t until=0;};
@@ -128,7 +128,19 @@ void readSerial(){while(Serial.available()){char c=Serial.read();if(c=='\r')cont
  Serial.println("PAIR_ERROR: firmware sem suporte a escravos");
 #endif
  }
- else if(serialBuffer.startsWith("CONFIG ")){DynamicJsonDocument d(4096);if(deserializeJson(d,serialBuffer.substring(7))||!validProvision(d.as<JsonVariant>())||!physicalConfig(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: confira arquivo e Wi-Fi");else{String stored;serializeJson(d,stored);prefs.putString("provision",stored);prefs.remove("config");prefs.remove("revision");prefs.remove("dirty");Serial.println("CONFIG_OK");Serial.flush();delay(200);ESP.restart();}}
+ else if(serialBuffer.startsWith("CONFIG ")){
+  DynamicJsonDocument d(4096);
+  DeserializationError parseErr=deserializeJson(d,serialBuffer.substring(7));
+  if(parseErr)Serial.println("CONFIG_ERROR: JSON de configuracao invalido");
+  else if(!validCloudTarget(d["cloudUrl"].as<String>()))Serial.println("CONFIG_ERROR: dominio HTTPS nao autorizado");
+  else if(!validGatewayId(d["gatewayId"].as<String>()))Serial.println("CONFIG_ERROR: identificador da central invalido");
+  else if(!validGatewayToken(d["gatewayToken"].as<String>()))Serial.println("CONFIG_ERROR: formato do token invalido");
+  else if(d["profile"]!=NX_PROFILE)Serial.println("CONFIG_ERROR: perfil do firmware diferente");
+  else if(!d["wifiSsid"].is<String>()||!d["wifiSsid"].as<String>().length()||!d["wifiPassword"].is<String>())Serial.println("CONFIG_ERROR: Wi-Fi ausente");
+  else if(!physicalConfigValid(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: mascaras dos canais invalidas");
+  else if(!physicalConfig(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: nao foi possivel salvar mascaras fisicas");
+  else{String stored;serializeJson(d,stored);prefs.putString("provision",stored);prefs.remove("config");prefs.remove("revision");prefs.remove("dirty");Serial.println("CONFIG_OK");Serial.flush();delay(200);ESP.restart();}
+ }
  else if(serialBuffer.startsWith("PORTAL ")){DynamicJsonDocument d(8192);if(!deserializeJson(d,serialBuffer.substring(7))&&d["cert"].as<String>().startsWith("-----BEGIN CERTIFICATE-----")&&d["key"].as<String>().startsWith("-----BEGIN PRIVATE KEY-----")){prefs.putString("portalCert",d["cert"].as<String>());prefs.putString("portalKey",d["key"].as<String>());Serial.println("PORTAL_SAVED");Serial.flush();delay(200);ESP.restart();}else Serial.println("PORTAL_ERROR");}
  else if(serialBuffer=="STATUS")Serial.printf("DEVKIT CENTRAL | IP=%s | heap=%u | minHeap=%u | maxBlock=%u\n",WiFi.localIP().toString().c_str(),ESP.getFreeHeap(),ESP.getMinFreeHeap(),ESP.getMaxAllocHeap());serialBuffer="";}}
 void setup(){Serial.begin(115200);
@@ -138,5 +150,5 @@ void setup(){Serial.begin(115200);
  if(deserializeJson(provision,prefs.getString("provision",""))||!validProvision(provision.as<JsonVariant>())){Serial.println("Aguardando configurar.py por USB. Rele desligado.");return;}
  deserializeJson(config,prefs.getString("config","{}"));revision=prefs.getUInt("revision",0);dirty=prefs.getBool("dirty",false);ca=String(NEXUS_ROOTS);
  WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);WiFi.begin(provision["wifiSsid"]|"",provision["wifiPassword"]|"");configTime(0,0,"pool.ntp.org","time.cloudflare.com");MDNS.begin("nexus-local");hubBegin();startWeb();if(xTaskCreatePinnedToCore(cloudTask,"cloud",18000,nullptr,1,nullptr,0)!=pdPASS){Serial.println("MEMORIA: nao foi possivel iniciar a conexao; saidas desligadas");return;}ready=true;
- Serial.println("NEXUS CENTRAL 1.1.3 | quatro acionadores, quatro reeds, monitor de bomba");}
+ Serial.println("NEXUS CENTRAL 1.1.4 | quatro acionadores, quatro reeds, monitor de bomba");}
 void loop(){static String lastIp;readSerial();ioTick();if(WiFi.status()==WL_CONNECTED&&lastIp!=WiFi.localIP().toString()){lastIp=WiFi.localIP().toString();Serial.println("WIFI_OK: "+lastIp);if(server)Serial.println("PORTAL_OK: https://"+lastIp);}if(!ready){delay(5);return;}{Lock lock;hubTick();for(int ch=0;ch<CHANNELS;ch++)if(outputDone[ch]){outputDone[ch]=false;outputBusy[ch]=false;if(results.size()<10){JsonObject r=results.as<JsonArray>().createNestedObject();r["id"]=relayCommand[ch];r["status"]="executed";r["message"]="Pulso local concluido; consulte o reed";}localEvent(relayActor[ch],"Execucao",relayDevice[ch],"Pulso concluido; posicao informada separadamente");relayCommand[ch]="";}}delay(5);}
