@@ -24,7 +24,22 @@ void ioBegin(){
  pumpCounter.restore(ioPrefs.getULong64("cycles",0),ioPrefs.getULong64("runtimeMs",0),ioPrefs.getBool("wasRunning",false));
  ioPrefs.getBytes("recent",recentCommands,sizeof(recentCommands));recentIndex=ioPrefs.getUChar("recentIndex",0)%16;
 }
-bool physicalConfig(JsonVariant d){if(!d["enabledMask"].is<unsigned>()||d["enabledMask"].as<unsigned>()>=(1u<<CHANNELS)||!d["reedMask"].is<unsigned>()||d["reedMask"].as<unsigned>()>=(1u<<CHANNELS)||(PUMP_PIN<0&&d["pumpEnabled"].as<bool>()))return false;ioPrefs.putUChar("outputs",d["enabledMask"]);ioPrefs.putUChar("reeds",d["reedMask"]);ioPrefs.putBool("pumpEnable",d["pumpEnabled"].as<bool>());return true;}
+bool physicalConfigValid(JsonVariant d){
+ // JSON integers such as zero must remain valid: an unconnected bench has mask 0.
+ // Reject negative, floating, missing and out-of-range masks; never enable a channel implicitly.
+ if(!d["enabledMask"].is<int>()||!d["reedMask"].is<int>()||!d["pumpEnabled"].is<bool>())return false;
+ int outputs=d["enabledMask"].as<int>(),reedsMask=d["reedMask"].as<int>();
+ if(outputs<0||outputs>=(1<<CHANNELS)||reedsMask<0||reedsMask>=(1<<CHANNELS))return false;
+ if(PUMP_PIN<0&&d["pumpEnabled"].as<bool>())return false;
+ return true;
+}
+bool physicalConfig(JsonVariant d){
+ if(!physicalConfigValid(d))return false;
+ ioPrefs.putUChar("outputs",uint8_t(d["enabledMask"].as<int>()));
+ ioPrefs.putUChar("reeds",uint8_t(d["reedMask"].as<int>()));
+ ioPrefs.putBool("pumpEnable",d["pumpEnabled"].as<bool>());
+ return true;
+}
 bool rememberCommand(const String&id){if(id.length()!=36)return false;for(auto&x:recentCommands)if(id==x)return false;strlcpy(recentCommands[recentIndex],id.c_str(),37);recentIndex=(recentIndex+1)%16;return ioPrefs.putBytes("recent",recentCommands,sizeof(recentCommands))==sizeof(recentCommands)&&ioPrefs.putUChar("recentIndex",recentIndex)>0;}
 bool startOutput(int i,const String&id,uint32_t duration){if(i<0||i>=CHANNELS||!(enabledMask&(1<<i))||outputBusy[i]||!outputTimers[i]||duration<100||duration>5000||!rememberCommand(id))return false;outputDone[i]=false;outputBusy[i]=true;if(xTimerChangePeriod(outputTimers[i],pdMS_TO_TICKS(duration),0)!=pdPASS){outputBusy[i]=false;return false;}digitalWrite(OUT_PINS[i],LOW);return true;}
 void ioTick(){uint32_t now=millis();for(int i=0;i<CHANNELS;i++)if(reedMask&(1<<i))reeds[i].update(digitalRead(REED_PINS[i])==LOW,now);if(pumpEnabled){bool changed=pumpInput.update(digitalRead(PUMP_PIN)==LOW,now);pumpCounter.tick(pumpInput.known,pumpInput.value,now);if(changed||now-lastCheckpoint>=60000){ioPrefs.putULong64("cycles",pumpCounter.cycles);ioPrefs.putULong64("runtimeMs",pumpCounter.milliseconds);ioPrefs.putBool("wasRunning",pumpCounter.running);lastCheckpoint=now;}}}

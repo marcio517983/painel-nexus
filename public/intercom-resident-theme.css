@@ -1,0 +1,45 @@
+/* Porteiro Cloud — resident intercom visual layer, preserves call controls and IDs. */
+html:has(.intercom-resident-theme){background:#f1f5f9;color:#1e293b}
+.intercom-resident-theme{background:#f1f5f9;color:#1e293b;min-height:100vh;--accent:#0f766e;--line:#e2e8f0}
+.intercom-resident-theme main{max-width:760px;padding:24px 24px 16px}
+.intercom-resident-theme header{padding:0 0 20px;gap:12px;flex-wrap:wrap}
+.intercom-resident-theme .brand{color:#10252d;gap:10px}
+.intercom-resident-theme .brand span:not(.intercom-mark){font-size:22px;letter-spacing:-.5px}
+.intercom-resident-theme .brand small{color:#64748b;font-size:9px;letter-spacing:1.4px;margin-top:6px}
+.intercom-resident-theme .intercom-mark{display:grid;place-items:center;width:42px;height:42px;background:#2dd4bf;color:#10252d;border-radius:12px;box-shadow:0 0 12px #14b8a626;flex:none}
+.intercom-resident-theme .intercom-mark svg,.intercom-resident-theme .intercom-section-icon svg{width:24px;height:24px}
+.intercom-resident-theme .intercom-back{font-size:12px;font-weight:600;color:#0f766e;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:9px;text-decoration:none}
+.intercom-resident-theme section.intercom-hero{position:relative;background:linear-gradient(120deg,#10252d,#115e59);color:#fff;padding:24px;border:0;border-radius:18px;margin:0 0 16px}
+.intercom-resident-theme .intercom-hero-icon{display:grid;place-items:center;width:48px;height:48px;background:#ffffff12;border:1px solid #5eead466;border-radius:13px;color:#99f6e4;margin-bottom:14px}
+.intercom-resident-theme .intercom-hero-icon svg{width:28px;height:28px}
+.intercom-resident-theme .intercom-kicker{color:#99f6e4;font-size:10px;font-weight:700;letter-spacing:1.3px;margin:0}
+.intercom-resident-theme .intercom-hero h1{font-size:clamp(26px,5vw,36px);margin:7px 0;letter-spacing:-.8px}
+.intercom-resident-theme .intercom-hero #intercom-description{color:#c3dddd;font-size:14px;margin:8px 0 0}
+.intercom-resident-theme .intercom-hero button{background:#2dd4bf;color:#10252d;margin:12px 0 0}
+.intercom-resident-theme section:not(.intercom-hero):not(#active-audio),.intercom-resident-theme .intercom-diagnostics{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #10252d06}
+.intercom-resident-theme .intercom-section-title{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.intercom-resident-theme .intercom-section-title h2{font-size:17px;margin:0}
+.intercom-resident-theme .intercom-section-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#e6f5f1;color:#0f766e;border-radius:10px}
+.intercom-resident-theme .intercom-subtitle{font-size:12px;margin:3px 0 0;color:#64748b}
+.intercom-resident-theme #calls{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;color:#475569;font-size:14px;overflow-wrap:anywhere}
+.intercom-resident-theme #calls .entry:last-child{border-bottom:0}
+.intercom-resident-theme #notification-help p,.intercom-resident-theme #pilot-network-panel p,.intercom-resident-theme #setup p,.intercom-resident-theme .intercom-diagnostics p{color:#64748b;font-size:13px;opacity:1}
+.intercom-resident-theme #notification-status{color:#334155!important}
+.intercom-resident-theme button{background:#0f766e;color:#fff;border:1px solid #0f766e;border-radius:9px;min-height:44px;margin:5px 4px 5px 0}
+.intercom-resident-theme button.danger{background:#b91c1c;border-color:#b91c1c}
+.intercom-resident-theme button:focus-visible,.intercom-resident-theme a:focus-visible,.intercom-resident-theme input:focus-visible,.intercom-resident-theme summary:focus-visible{outline:3px solid #0d9488;outline-offset:3px}
+.intercom-resident-theme #setup input,.intercom-resident-theme #setup select{border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:16px;color:#1e293b;background:white}
+.intercom-resident-theme .intercom-diagnostics summary{color:#475569;font-size:14px}
+.intercom-resident-theme .intercom-diagnostics pre{background:#f8fafc;padding:10px;border-radius:8px;color:#334155}
+.intercom-resident-theme .intercom-modal[open],.intercom-resident-theme #active-audio:not([hidden]){background:linear-gradient(155deg,#10252d,#0b3034 55%,#081b23);color:#f1f5f9}
+.intercom-resident-theme .call-screen-brand{color:#b9d5d8}
+.intercom-resident-theme .intercom-modal .bell{background:#164840;border-color:#2dd4bf;box-shadow:0 0 25px #2dd4bf30}
+.intercom-resident-theme .intercom-modal .incoming-timer,.intercom-resident-theme .intercom-modal .muted{color:#c3dddd;opacity:1}
+.intercom-resident-theme .intercom-modal .buttons .accept{background:#0f766e;border-color:#5eead4;color:#fff}
+.intercom-resident-theme .intercom-modal .buttons .danger,.intercom-resident-theme #active-audio #hangup{background:#b91c1c;border-color:#f87171}
+.intercom-resident-theme #active-audio .call-tools button{background:#183e45;border-color:#427b80;color:#f1f5f9}
+.intercom-resident-theme #active-audio .call-tools [aria-pressed=true]{background:#854d0e;border-color:#d97706}
+.intercom-resident-theme #active-audio .call-media p{color:#c3dddd}
+.intercom-resident-theme #active-audio #resident-talk-clock{color:#99f6e4}
+.intercom-resident-theme #active-audio #resident-talk-clock.warning{color:#fdba74}
+@media(max-width:550px){.intercom-resident-theme main{padding:16px 14px}.intercom-resident-theme .brand span:not(.intercom-mark){font-size:18px}.intercom-resident-theme .intercom-back{padding:8px;font-size:11px}.intercom-resident-theme section.intercom-hero{padding:20px}.intercom-resident-theme section:not(.intercom-hero):not(#active-audio),.intercom-resident-theme .intercom-diagnostics{padding:15px}.intercom-resident-theme #notification-help button{width:100%}}

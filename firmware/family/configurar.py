@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
 """Configure the selected central over USB; never echo credentials."""
-import argparse,json,time
+import argparse,json,time,re
+from urllib.parse import urlsplit
 from pathlib import Path
 try:import serial
 except ImportError:raise SystemExit('Execute: python -m pip install pyserial==3.5')
 p=argparse.ArgumentParser();p.add_argument('--arquivo',default='provision.json');p.add_argument('--porta',required=True);a=p.parse_args()
 try:cfg=json.loads(Path(a.arquivo).read_text(encoding='utf-8-sig'))
 except (OSError,ValueError):raise SystemExit('Não foi possível abrir o provision.json.')
-if cfg.get('cloudUrl')!='https://painel-nexus-nexus-iot.vercel.app' or len(cfg.get('gatewayId',''))!=36 or len(cfg.get('gatewayToken',''))!=64:raise SystemExit('Credenciais inválidas para este Master.')
+def valid_cloud(value):
+ if not isinstance(value,str) or len(value)>160:return False
+ try:u=urlsplit(value)
+ except ValueError:return False
+ if u.scheme!='https' or u.username or u.password or u.port or u.path or u.query or u.fragment:return False
+ host=u.hostname or ''
+ return host=='painel-nexus-nexus-iot.vercel.app' or bool(re.fullmatch(r'painel-nexus-nexus-[a-z0-9-]+-controws-iot[.]vercel[.]app',host))
+def valid_gateway(value):
+ return isinstance(value,str) and bool(re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',value))
+def valid_token(value):
+ return isinstance(value,str) and bool(re.fullmatch(r'[a-fA-F0-9]{64}',value))
+if not(valid_cloud(cfg.get('cloudUrl')) and valid_gateway(cfg.get('gatewayId')) and valid_token(cfg.get('gatewayToken'))):
+ raise SystemExit('Provisionamento inválido: confira o domínio NexusMaster Controws, gatewayId e token; não compartilhe essas credenciais.')
 def exchange(dev,line,prefix,timeout=15):
  dev.write((line+'\n').encode());dev.flush();deadline=time.monotonic()+timeout
  while time.monotonic()<deadline:

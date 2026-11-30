@@ -19,7 +19,7 @@
 #include "cloud_memory.h"
 #include "cloud_response.h"
 #include <freertos/timers.h>
-constexpr const char* VERSION="1.1.2";
+constexpr const char* VERSION="1.1.5";
 struct Peer {String id;uint8_t mac[6],key[16];uint32_t boot=0,seq=0,seen=0;int state=-1,level=-1,pump=-1;String pending,pendingActor;uint32_t pendingAt=0;};
 struct Rx {uint8_t mac[6];NxPacket p;};
 struct Session {String token,userId,csrf,credential;uint32_t until=0;};
@@ -88,13 +88,42 @@ WiFiClientSecure tls;HTTPClient h;configureHTTP(h,tls,"/gateway/poll");h.addHead
 if(code==200){CloudResponse incoming;int expected=h.getSize();if(expected<=int(CloudResponse::LIMIT)&&(expected<=0||incoming.reserve(expected))){int received=h.writeToStream(&incoming);if(received>=0&&!incoming.failed&&(expected<0||received==expected))response=std::move(incoming.body);}}
 // Close TLS before reserving the response JSON pool: their peaks must not overlap.
 h.end();tls.stop();Serial.printf("HTTPS %d | heap=%u | minHeap=%u | maxBlock=%u\n",code,ESP.getFreeHeap(),ESP.getMinFreeHeap(),ESP.getMaxAllocHeap());
-if(code==200){if(!response.length()){Serial.println("CLOUD_ERROR: resposta incompleta ou maior que 32 KB; comandos nao processados");vTaskDelay(pdMS_TO_TICKS(4000));continue;}uint32_t responseCapacity=cloudResponseCapacity(ESP.getMaxAllocHeap());if(!responseCapacity){Serial.println("MEMORIA: sem bloco para resposta; comandos nao processados");vTaskDelay(pdMS_TO_TICKS(4000));continue;}DynamicJsonDocument d(responseCapacity);auto parseError=deserializeJson(d,response);response=String();if(!parseError&&!d.overflowed()){long serverTime=d["serverTime"]|0;if(serverTime>1700000000){struct timeval tv={serverTime,0};settimeofday(&tv,nullptr);localTimeTrusted=true;}{Lock lock;for(int i=0;i<sentResults&&results.size();i++)results.as<JsonArray>().remove(0);for(int i=0;i<sentEvents&&events.size();i++)events.as<JsonArray>().remove(0);String current;if(dirty)serializeJson(config,current);bool newerLocal=dirty&&(!sentConfig.length()||current!=sentConfig);if(newerLocal){if(d["localApplied"].as<bool>())revision=d["revision"]|revision;storeConfig();}else if(d["configConflict"].as<bool>()){localEvent("Central","Sincronização","Configuração","Conflito: nuvem mudou; alteração local preservada");}else if(d["config"].is<JsonObject>()){if(measureJson(d["config"])>22000){Serial.println("CONFIG_ERROR: configuracao excede limite");continue;}config.set(d["config"]);if(config.overflowed()){ready=false;Serial.println("CONFIG_ERROR: memoria insuficiente; reinicie");}revision=d["revision"]|revision;dirty=false;storeConfig();}else if(d["localApplied"].as<bool>()){revision=d["revision"]|revision;dirty=false;storeConfig();}
+if(code==200){if(!response.length()){Serial.println("CLOUD_ERROR: resposta incompleta ou maior que 32 KB; comandos nao processados");vTaskDelay(pdMS_TO_TICKS(4000));continue;}uint32_t responseCapacity=cloudResponseCapacity(ESP.getMaxAllocHeap());if(!responseCapacity){Serial.println("MEMORIA: sem bloco para resposta; comandos nao processados");vTaskDelay(pdMS_TO_TICKS(4000));continue;}DynamicJsonDocument d(responseCapacity);
+if(d.capacity()==0){
+ Serial.printf("MEMORIA: alocacao do JSON recusada | planejada=%u | heap=%u | maxBlock=%u; sem comandos\n",responseCapacity,ESP.getFreeHeap(),ESP.getMaxAllocHeap());
+ vTaskDelay(pdMS_TO_TICKS(4000));continue;
+}
+auto parseError=deserializeJson(d,response);response=String();if(!parseError&&!d.overflowed()){long serverTime=d["serverTime"]|0;if(serverTime>1700000000){struct timeval tv={serverTime,0};settimeofday(&tv,nullptr);localTimeTrusted=true;}{Lock lock;for(int i=0;i<sentResults&&results.size();i++)results.as<JsonArray>().remove(0);for(int i=0;i<sentEvents&&events.size();i++)events.as<JsonArray>().remove(0);String current;if(dirty)serializeJson(config,current);bool newerLocal=dirty&&(!sentConfig.length()||current!=sentConfig);if(newerLocal){if(d["localApplied"].as<bool>())revision=d["revision"]|revision;storeConfig();}else if(d["configConflict"].as<bool>()){localEvent("Central","Sincronização","Configuração","Conflito: nuvem mudou; alteração local preservada");}else if(d["config"].is<JsonObject>()){if(measureJson(d["config"])>22000){Serial.println("CONFIG_ERROR: configuracao excede limite");continue;}config.set(d["config"]);if(config.overflowed()){ready=false;Serial.println("CONFIG_ERROR: memoria insuficiente; reinicie");}revision=d["revision"]|revision;dirty=false;storeConfig();}else if(d["localApplied"].as<bool>()){revision=d["revision"]|revision;dirty=false;storeConfig();}
 Serial.printf("CLOUD_OK: resposta validada | revision=%u | jsonPool=%u\n",revision,responseCapacity);for(JsonObject cmd:d["commands"].as<JsonArray>()){String cid=cmd["id"]|"",node=cmd["deviceId"]|"";bool gate=false;for(JsonObject n:config["nodes"].as<JsonArray>())if(n["id"].as<String>()==node&&n["type"]=="gate"&&n["enabled"]!=false)gate=true;bool fresh=localTimeTrusted&&(cmd["revision"]|revision)==revision&&cmd["expires"].as<long>()>time(nullptr)&&cmd["expires"].as<long>()<=time(nullptr)+10;if(!gate||!fresh||!pulse(node,cid,cmd["actor"]|"Master",cmd["expires"].as<uint32_t>())){auto rr=results.as<JsonArray>().createNestedObject();rr["id"]=cid;rr["status"]="failed";rr["message"]="Central rejected: expired, offline or busy";}}}
 // OTA disabled: USB packages are target-specific.
 }else{Serial.printf("CLOUD_ERROR: JSON invalido ou sem memoria (%s) | jsonPool=%u | capacity=%u\n",parseError.c_str(),responseCapacity,unsigned(d.capacity()));}}vTaskDelay(pdMS_TO_TICKS(4000));}}
 
 String serialBuffer;
-bool validProvision(JsonVariant d){return d["cloudUrl"]=="https://painel-nexus-nexus-iot.vercel.app"&&d["gatewayId"].as<String>().length()==36&&d["gatewayToken"].as<String>().length()==64&&d["profile"]==NX_PROFILE&&d["wifiSsid"].as<String>().length()>0&&d["wifiPassword"].is<String>();}
+bool validCloudTarget(const String& url){
+ if(url=="https://painel-nexus-nexus-iot.vercel.app")return true;
+ const String prefix="https://painel-nexus-nexus-";
+ const String suffix="-controws-iot.vercel.app";
+ if(url.length()>160||!url.startsWith(prefix)||!url.endsWith(suffix))return false;
+ String middle=url.substring(prefix.length(),url.length()-suffix.length());
+ if(!middle.length()||middle.length()>80)return false;
+ for(size_t i=0;i<middle.length();i++){char ch=middle[i];if(!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='-'))return false;}
+ return true;
+}
+bool validGatewayId(const String& id){
+ if(!id.length()||id.length()>64)return false;
+ for(size_t i=0;i<id.length();i++){char ch=id[i];if(!((ch>='a'&&ch<='z')||(ch>='A'&&ch<='Z')||(ch>='0'&&ch<='9')||ch=='-'||ch=='_'))return false;}
+ return true;
+}
+bool validGatewayToken(const String& token){
+ if(token.length()!=64)return false;
+ for(size_t i=0;i<token.length();i++){char ch=token[i];if(!((ch>='a'&&ch<='f')||(ch>='A'&&ch<='F')||(ch>='0'&&ch<='9')))return false;}
+ return true;
+}
+bool validProvision(JsonVariant d){
+ return validCloudTarget(d["cloudUrl"].as<String>())&&validGatewayId(d["gatewayId"].as<String>())
+  &&validGatewayToken(d["gatewayToken"].as<String>())&&d["profile"]==NX_PROFILE
+  &&d["wifiSsid"].as<String>().length()>0&&d["wifiPassword"].is<String>();
+}
 void readSerial(){while(Serial.available()){char c=Serial.read();if(c=='\r')continue;if(c!='\n'){if(serialBuffer.length()<8192)serialBuffer+=c;else serialBuffer="";continue;}
  if(serialBuffer=="INFO"){DynamicJsonDocument d(512);d["profile"]=NX_PROFILE;d["mac"]=WiFi.macAddress();d["channel"]=WiFi.status()==WL_CONNECTED?WiFi.channel():0;String out;serializeJson(d,out);Serial.println("INFO "+out);}
  else if(serialBuffer.startsWith("PAIR_CENTRAL ")){
@@ -104,7 +133,19 @@ void readSerial(){while(Serial.available()){char c=Serial.read();if(c=='\r')cont
  Serial.println("PAIR_ERROR: firmware sem suporte a escravos");
 #endif
  }
- else if(serialBuffer.startsWith("CONFIG ")){DynamicJsonDocument d(4096);if(deserializeJson(d,serialBuffer.substring(7))||!validProvision(d.as<JsonVariant>())||!physicalConfig(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: confira arquivo e Wi-Fi");else{String stored;serializeJson(d,stored);prefs.putString("provision",stored);prefs.remove("config");prefs.remove("revision");prefs.remove("dirty");Serial.println("CONFIG_OK");Serial.flush();delay(200);ESP.restart();}}
+ else if(serialBuffer.startsWith("CONFIG ")){
+  DynamicJsonDocument d(4096);
+  DeserializationError parseErr=deserializeJson(d,serialBuffer.substring(7));
+  if(parseErr)Serial.println("CONFIG_ERROR: JSON de configuracao invalido");
+  else if(!validCloudTarget(d["cloudUrl"].as<String>()))Serial.println("CONFIG_ERROR: dominio HTTPS nao autorizado");
+  else if(!validGatewayId(d["gatewayId"].as<String>()))Serial.println("CONFIG_ERROR: identificador da central invalido");
+  else if(!validGatewayToken(d["gatewayToken"].as<String>()))Serial.println("CONFIG_ERROR: formato do token invalido");
+  else if(d["profile"]!=NX_PROFILE)Serial.println("CONFIG_ERROR: perfil do firmware diferente");
+  else if(!d["wifiSsid"].is<String>()||!d["wifiSsid"].as<String>().length()||!d["wifiPassword"].is<String>())Serial.println("CONFIG_ERROR: Wi-Fi ausente");
+  else if(!physicalConfigValid(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: mascaras dos canais invalidas");
+  else if(!physicalConfig(d.as<JsonVariant>()))Serial.println("CONFIG_ERROR: nao foi possivel salvar mascaras fisicas");
+  else{String stored;serializeJson(d,stored);prefs.putString("provision",stored);prefs.remove("config");prefs.remove("revision");prefs.remove("dirty");Serial.println("CONFIG_OK");Serial.flush();delay(200);ESP.restart();}
+ }
  else if(serialBuffer.startsWith("PORTAL ")){DynamicJsonDocument d(8192);if(!deserializeJson(d,serialBuffer.substring(7))&&d["cert"].as<String>().startsWith("-----BEGIN CERTIFICATE-----")&&d["key"].as<String>().startsWith("-----BEGIN PRIVATE KEY-----")){prefs.putString("portalCert",d["cert"].as<String>());prefs.putString("portalKey",d["key"].as<String>());Serial.println("PORTAL_SAVED");Serial.flush();delay(200);ESP.restart();}else Serial.println("PORTAL_ERROR");}
  else if(serialBuffer=="STATUS")Serial.printf("DEVKIT CENTRAL | IP=%s | heap=%u | minHeap=%u | maxBlock=%u\n",WiFi.localIP().toString().c_str(),ESP.getFreeHeap(),ESP.getMinFreeHeap(),ESP.getMaxAllocHeap());serialBuffer="";}}
 void setup(){Serial.begin(115200);
@@ -114,5 +155,5 @@ void setup(){Serial.begin(115200);
  if(deserializeJson(provision,prefs.getString("provision",""))||!validProvision(provision.as<JsonVariant>())){Serial.println("Aguardando configurar.py por USB. Rele desligado.");return;}
  deserializeJson(config,prefs.getString("config","{}"));revision=prefs.getUInt("revision",0);dirty=prefs.getBool("dirty",false);ca=String(NEXUS_ROOTS);
  WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);WiFi.begin(provision["wifiSsid"]|"",provision["wifiPassword"]|"");configTime(0,0,"pool.ntp.org","time.cloudflare.com");MDNS.begin("nexus-local");hubBegin();startWeb();if(xTaskCreatePinnedToCore(cloudTask,"cloud",18000,nullptr,1,nullptr,0)!=pdPASS){Serial.println("MEMORIA: nao foi possivel iniciar a conexao; saidas desligadas");return;}ready=true;
- Serial.println("NEXUS CENTRAL 1.1.2 | quatro acionadores, quatro reeds, monitor de bomba");}
+ Serial.println("NEXUS CENTRAL 1.1.5 | quatro acionadores, quatro reeds, monitor de bomba");}
 void loop(){static String lastIp;readSerial();ioTick();if(WiFi.status()==WL_CONNECTED&&lastIp!=WiFi.localIP().toString()){lastIp=WiFi.localIP().toString();Serial.println("WIFI_OK: "+lastIp);if(server)Serial.println("PORTAL_OK: https://"+lastIp);}if(!ready){delay(5);return;}{Lock lock;hubTick();for(int ch=0;ch<CHANNELS;ch++)if(outputDone[ch]){outputDone[ch]=false;outputBusy[ch]=false;if(results.size()<10){JsonObject r=results.as<JsonArray>().createNestedObject();r["id"]=relayCommand[ch];r["status"]="executed";r["message"]="Pulso local concluido; consulte o reed";}localEvent(relayActor[ch],"Execucao",relayDevice[ch],"Pulso concluido; posicao informada separadamente");relayCommand[ch]="";}}delay(5);}
