@@ -84,3 +84,49 @@
 .master-theme .device-card .btn .master-icon{width:15px;height:15px}
 @media(max-width:800px){.master-theme .master-nav-label{display:none}.master-theme .sidebar .navbtn>span:last-child{display:inline}.master-theme .navbtn{justify-content:center}}
 @media(max-width:560px){.master-theme .master-metric-icon{width:28px;height:28px;right:10px;top:12px}.master-theme .master-metric-icon .master-icon{width:16px;height:16px}.master-theme .metric>span:not(.master-metric-icon){padding-right:30px}.master-theme .navbtn{min-height:42px}.master-theme .device-card{padding:15px}.master-theme .device-card .gate-monitor{flex:initial}}
+
+/* Visual 2.0 — scoped layout, no changes to operational permissions. */
+.master-theme{--bg:#f1f5f9}
+.master-theme .sidebar{background:#10252d;color:#bdd0d5;border-color:#243e47;overflow-y:auto}
+.master-theme .sidebar .brand{color:#fff}
+.master-theme .sidebar .brand small{color:#a6bfc3}
+.master-theme .sidebar .mark{background:#2dd4bf;color:#10252d}
+.master-theme .sidebar .mark .master-icon{width:24px;height:24px}
+.master-theme .sidebar .master-nav-label{color:#94b1b7;margin:20px 12px 7px}
+.master-theme .sidebar nav{margin-top:12px}
+.master-theme .sidebar .navbtn{color:#d1dfe3;position:relative;padding:10px 12px}
+.master-theme .sidebar .navbtn:hover{background:#203b44}
+.master-theme .sidebar .navbtn.active{background:#164840;color:#99f6e4;border-color:#28766e;box-shadow:0 0 8px #2dd4bf20}
+.master-theme .sidebar .navbtn.active:before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:2px;background:#2dd4bf;border-radius:2px;box-shadow:0 0 7px #2dd4bf88}
+.master-theme .sidebar .side-note{background:#18333b;border-color:#34505a;color:#b4cdd1;margin:15px 0 10px}
+.master-theme .master-account{display:flex;align-items:center;gap:10px;padding:8px;color:#e2e8f0;font-size:12px}
+.master-theme .master-account small{display:block;color:#a6bfc3}
+.master-theme .master-account .avatar{background:#22514f;color:#99f6e4}
+.master-theme .master-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;background:linear-gradient(115deg,#102a32,#115e59);border-radius:14px;padding:22px 24px;color:#fff;margin-bottom:16px}
+.master-theme .master-hero .eyebrow{color:#99f6e4}
+.master-theme .master-hero h1{margin:4px 0 6px;color:white}
+.master-theme .master-hero p:not(.eyebrow){color:#c3dddd;font-size:13px}
+.master-theme .master-hero .btn.primary{background:#2dd4bf;color:#10252d;border-color:#2dd4bf}
+.master-theme .master-hero .btn.primary:hover{background:#99f6e4;color:#10252d}
+.master-theme .master-hero .btn:not(.primary){background:transparent;border-color:#659e9b;color:white}
+.master-theme .master-hero .btn:not(.primary):hover{background:#164840}
+.master-theme .master-selector{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 0 14px;flex-wrap:wrap}
+.master-theme .master-selector label{font-weight:600;font-size:13px}
+.master-theme .master-selector select{width:min(100%,420px);max-width:100%}
+.master-theme .master-installation{padding:16px 18px;margin-bottom:16px}
+.master-theme .master-installation-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.master-theme .master-installation-head>div{flex:1;min-width:140px}
+.master-theme .master-installation-head h2{font-size:18px;overflow-wrap:anywhere}
+.master-theme .master-installation-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:13px 0;margin:12px 0;border-block:1px solid var(--line)}
+.master-theme .master-installation-meta span{display:block;color:var(--muted);font-size:11px}
+.master-theme .master-installation-meta b{font-size:12px;overflow-wrap:anywhere}
+.master-theme .master-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}
+.master-theme .device-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.master-theme .device-card{padding:15px}
+.master-theme .device-card .gate-monitor{margin:10px 0}
+.master-theme .gate-light{min-height:58px}
+.master-theme .metric{padding:15px 18px}
+.master-theme .metrics{margin-bottom:16px}
+.master-theme .sensor-diagnostics{margin-top:16px}
+@media(max-width:800px){.master-theme .sidebar{overflow:visible}.master-theme .sidebar nav{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;margin-top:0;justify-content:flex-start;padding-bottom:4px}.master-theme .sidebar .navbtn{flex:none;white-space:nowrap}.master-theme .sidebar .master-nav-label{display:none}.master-theme .master-installation-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.master-theme .master-hero{padding:18px}.master-theme .master-selector select{width:100%}.master-theme .master-section-heading{flex-wrap:wrap}.master-theme .device-grid{grid-template-columns:minmax(0,1fr)}}
