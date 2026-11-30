@@ -1,0 +1,62 @@
+/* Resident portal — app-like layout, scoped to this page only. */
+html:has(.resident-theme){background:#f1f5f9;color:#1e293b}
+.resident-theme{background:#f1f5f9;color:#1e293b;min-height:100vh;--accent:#0f766e;--line:#e2e8f0}
+.resident-theme main{max-width:880px;padding:24px 24px 12px}
+.resident-theme header{padding:0 0 20px;gap:12px}
+.resident-theme .brand{color:#10252d;gap:10px}
+.resident-theme .brand span:not(.resident-mark){font-size:22px;letter-spacing:-.5px}
+.resident-theme .brand small{font-size:9px;letter-spacing:1.4px;color:#64748b;margin-top:6px}
+.resident-theme .resident-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#2dd4bf;color:#10252d;border-radius:12px;box-shadow:0 0 12px #14b8a626}
+.resident-theme .resident-mark svg{width:26px;height:26px}
+.resident-theme #logout{color:#475569;font-weight:600;background:white;border:1px solid var(--line);padding:9px 15px;border-radius:9px;text-decoration:none}
+.resident-theme .welcome{padding:24px;background:linear-gradient(115deg,#10252d,#115e59);border-radius:18px;color:#fff;box-shadow:0 6px 20px #10252d0e;margin-bottom:14px;overflow-wrap:anywhere}
+.resident-theme .welcome .eyebrow{color:#99f6e4;font-size:10px;letter-spacing:1.5px}
+.resident-theme .welcome h1{font-size:clamp(25px,4vw,36px);margin:9px 0;font-weight:650;letter-spacing:-.8px}
+.resident-theme .welcome p{color:#c3dddd;margin:0 0 14px;font-size:14px}
+.resident-theme .badge{padding:6px 11px;border-radius:7px;background:#e2e8f0;color:#334155;font-weight:600}
+.resident-theme .badge.online{background:#d1fae5;color:#065f46}
+.resident-theme .badge.offline{background:#fef3c7;color:#92400e}
+.resident-theme .resident-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:0 0 18px}
+.resident-theme .resident-shortcut{display:flex;align-items:center;gap:12px;padding:13px;background:white;border:1px solid var(--line);border-radius:12px;color:#1e293b;text-decoration:none;min-width:0}
+.resident-theme .resident-shortcut>span:nth-child(2){flex:1}
+.resident-theme .resident-shortcut b{display:block;font-size:14px}
+.resident-theme .resident-shortcut small{display:block;color:#64748b;font-size:12px;margin-top:3px}
+.resident-theme .shortcut-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:10px;background:#e6f5f1;color:#0f766e}
+.resident-theme .shortcut-icon svg{width:23px;height:23px}
+.resident-theme .resident-install{background:#f0fdfa;color:#0f766e;border-color:#b5dfd6;font-weight:600}
+.resident-theme section:not(.welcome){border-color:var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #10252d06}
+.resident-theme #access{background:transparent;border:0;padding:0;box-shadow:none}
+.resident-theme .section-head{margin-bottom:12px;flex-wrap:wrap}
+.resident-theme .section-head span{color:#64748b}
+.resident-theme #devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.resident-theme .device{margin:0;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.resident-theme .device h3{font-size:16px;gap:10px;min-height:44px;margin:0 0 12px}
+.resident-theme .access-icon{background:#e6f5f1;color:#0f766e}
+.resident-theme .device[data-position="closed"]{border-color:#a8dfbd;box-shadow:0 0 10px #16a34a19}
+.resident-theme .device[data-position="open"]{border-color:#f3b4b4;box-shadow:0 0 10px #dc262619}
+.resident-theme .resident-position{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:650;margin:0 0 8px;min-height:38px}
+.resident-theme .resident-led{width:9px;height:9px;flex:none;border-radius:50%;background:#94a3b8}
+.resident-theme .resident-position[data-state="closed"]{background:#f0fdf4;color:#166534}
+.resident-theme .resident-position[data-state="closed"] .resident-led{background:#16a34a;box-shadow:0 0 8px #16a34a66}
+.resident-theme .resident-position[data-state="open"]{background:#fff7f7;color:#991b1b}
+.resident-theme .resident-position[data-state="open"] .resident-led{background:#dc2626;box-shadow:0 0 8px #dc262666}
+.resident-theme .device p.resident-relay{color:#64748b;font-size:12px;margin:0 0 14px}
+.resident-theme button.primary{background:#0f766e;border-color:#0f766e;min-height:48px;border-radius:9px}
+.resident-theme .device button{margin-top:auto}
+.resident-theme button.primary:disabled{background:#e2e8f0;color:#64748b;border-color:#cbd5e1;opacity:1}
+.resident-theme a,.resident-theme .plain{color:#0f766e}
+.resident-theme .brand{color:#10252d}
+.resident-theme input{border-color:#cbd5e1;color:#1e293b;font-size:16px}
+.resident-theme fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:12px}
+.resident-theme fieldset label{display:flex;align-items:center;gap:8px;min-height:40px}
+.resident-theme fieldset input{margin:0;accent-color:#0f766e;width:18px!important;height:18px}
+.resident-theme #invite-form>button{width:100%}
+.resident-theme #invite-list p{border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere;font-size:13px}
+.resident-theme #invite-list button{margin:6px 0;padding:7px 11px}
+.resident-theme #notice:not(:empty){background:#e6f5f1;color:#115e59;border:1px solid #b5dfd6;overflow-wrap:anywhere}
+.resident-theme #notice.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.resident-theme dialog{color:#1e293b;border-color:var(--line);border-radius:16px}
+.resident-theme dialog::backdrop{background:#10252d80}
+.resident-theme button:focus-visible,.resident-theme a:focus-visible,.resident-theme input:focus-visible{outline:3px solid #0d9488;outline-offset:3px}
+.resident-theme footer{color:#64748b}
+@media(max-width:550px){.resident-theme main{padding:16px 14px 10px}.resident-theme header{padding-bottom:14px}.resident-theme .brand span:not(.resident-mark){font-size:19px}.resident-theme .welcome{padding:20px}.resident-theme #devices{grid-template-columns:minmax(0,1fr)}.resident-theme section:not(.welcome){padding:16px}.resident-theme #access{padding:0}.resident-theme .section-head span{display:block;font-size:11px}.resident-theme .device{padding:15px}.resident-theme .resident-quick{grid-template-columns:1fr}.resident-theme .dialog-actions{flex-wrap:wrap}}
