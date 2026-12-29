@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Servidor e painel (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  native:
+    name: Testes nativos do firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lógica física e resposta da nuvem (C++)
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror tests/physical-io.test.cpp -o /tmp/nexus-physical-test
+          /tmp/nexus-physical-test
+          c++ -std=c++17 -Wall -Wextra -Werror -Itests/native tests/cloud-response.test.cpp -o /tmp/nexus-response-test
+          /tmp/nexus-response-test
+      - name: Instalador USB (Python)
+        run: python3 tests/installer.test.py
