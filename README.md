@@ -1,6 +1,6 @@
 # NexusMaster — clientes e instalações físicas
 
-Servidor Node.js na Vercel, banco Turso/libSQL e firmwares físicos em `firmware/family`. O HTML anterior em `nexus-iot/index.html` redireciona para o login atual. Não há cadastro de simulador, acionamentos fictícios nem telemetria gerada por software no fluxo operacional.
+Servidor Node.js na Vercel, banco Turso/libSQL e firmwares físicos em `firmware/family`. O HTML anterior em `nexus-iot/index.html` redireciona para o login atual. Não há cadastro de simulador nem telemetria gerada por software no fluxo operacional: a única exceção é o condomínio de demonstração, isolado e identificado, descrito abaixo.
 
 ## Papéis e perfis
 
@@ -16,6 +16,20 @@ Servidor Node.js na Vercel, banco Turso/libSQL e firmwares físicos em `firmware
 S3 nunca é escravo e C3 nunca é central. Só centrais recebem credenciais HTTPS do Master. Escravos usam ESP-NOW criptografado e chaves individuais de pareamento, transferidas via USB. As chaves de rádio não são armazenadas no Master. Veja `firmware/family/LEIA-ME.md` para pinagem, pacotes e instalação.
 
 Master administra clientes, perfis, mapeamento físico e síndicos. Síndico administra moradores e acompanha acessos/monitoramento somente do próprio condomínio. Morador recebe apenas acessos autorizados e convites temporários; histórico de atividades não é exposto a moradores ou visitantes. Convites online herdam apenas permissões do anfitrião e são revogáveis, com validade máxima de sete dias.
+
+## Condomínio de demonstração
+
+Para apresentar o sistema a clientes sem tocar em instalação real, o Master cria o **Residencial Demonstração** pelo botão “Criar demonstração” no painel (ou `POST /api/v1/clients/demo`). É um cliente fictício de identidade fixa, marcado `demo=true` — conceito distinto dos antigos cadastros `simulation=true`, que continuam arquivados pelas migrações e recusados no cadastro.
+
+- Acessos fictícios (portão de veículos, portão de pedestres, porta do hall em escravo e monitor de bomba), síndica e moradores fictícios e plano Plus, para mostrar também convites de visitante com CPF e veículo.
+- A telemetria é gerada no servidor somente para este cliente: reeds, bomba com partidas/tempo evoluindo e saúde da central fictícia. As telas Master e do morador exibem o selo **DEMONSTRAÇÃO**.
+- Acionamentos concluem como “pulso simulado” no histórico, sem nunca entrar em fila de gateway: o cliente de demonstração **não tem token de gateway utilizável**, recusa qualquer poll de central física, não gera provision.json/credenciais e não aceita cadastro nem remapeamento de canais. Cliente físico continua recusando telemetria simulada.
+- Ao criar ou restaurar, o Master recebe uma senha de apresentação de uso único na tela (síndica `sindico@demo.invalid`, moradora `moradora@demo.invalid`); só o hash PBKDF2 é gravado. “Restaurar demonstração” apaga convites, histórico, sessões e comandos da demonstração, volta ao estado inicial e gera nova senha. Criar de novo sem restaurar não duplica nem altera o cadastro.
+- Quem entra com as contas da demonstração enxerga somente esse condomínio, pelas mesmas regras de isolamento dos demais papéis.
+
+## Supervisão das centrais
+
+A cada poll a central informa, além da telemetria dos nós, a saúde da placa: RSSI do Wi-Fi, heap livre/mínimo/maior bloco contíguo, tempo ligada e código do motivo do último reset. O servidor sanitiza esses valores, tolera firmware antigo sem o campo e expõe tudo no painel do Master junto do firmware informado e do último contato. Alertas derivados aparecem no painel — central offline ou sem primeiro contato, escravo/acesso sem comunicação, portão aberto/não fechado no estado atual, sinal fraco, memória contígua baixa e comandos recentes sem confirmação. São alertas **no painel**, sem notificação externa nesta versão. Quando a central volta após pelo menos cinco minutos sem contato, o retorno é registrado uma vez no histórico, com a duração aproximada da ausência.
 
 ## Cadastro de um cliente
 
@@ -85,13 +99,13 @@ c++ -std=c++17 -Wall -Wextra -Werror tests/physical-io.test.cpp -o /tmp/nexus-ph
 python -m platformio run -d firmware/family
 ```
 
-Testes de software cobrem autenticação, isolamento de usuários/clientes, revogação, comandos expirados, perfis/canais, remapeamento, migrações, persistência da bomba e lógica de filtragem/contagem. Não equivalem a testes no hardware. O aceite físico detalhado está no LEIA-ME dos pacotes; registrar o resultado por instalação antes de operar fechaduras reais.
+Testes de software cobrem autenticação, isolamento de usuários/clientes, revogação, comandos expirados, perfis/canais, remapeamento, migrações, persistência da bomba, lógica de filtragem/contagem, isolamento e restauração da demonstração, saúde/alertas de supervisão e o evento de retorno da central. O CI em `.github/workflows/ci.yml` roda `npm ci` + `npm test` (Node 22), os testes nativos C++ e o teste do instalador a cada push e pull request; o build PlatformIO dos seis perfis continua local, porque baixa toolchains grandes e compilação não substitui validação física. Não equivalem a testes no hardware. O aceite físico detalhado está no LEIA-ME dos pacotes; registrar o resultado por instalação antes de operar fechaduras reais.
 
 ## Consumo
 
 `NEXUS_METRICS_SAMPLE_RATE` opcional, padrão 0.01. Logs amostrados incluem categoria da rota, status, duração, bytes e contadores SQL; não incluem e-mails, tokens, senhas, IDs de cliente ou parâmetros SQL. Linhas retornadas/afetadas não são a cobrança exata do provedor.
 
-Consulta da central a cada quatro segundos: cerca de 648.000 requisições em trinta dias, além dos acessos web. Cada consulta envolve várias operações SQL; acompanhar consumo real do Turso e da Vercel por pelo menos sete dias antes de precificar ou ampliar. A bomba acrescenta consultas de contador e escritas de amostras, normalmente uma vez por minuto ou nas transições observadas.
+Consulta da central a cada quatro segundos: cerca de 648.000 requisições em trinta dias, além dos acessos web. Cada consulta envolve várias operações SQL; a limpeza de eventos fora da retenção roda no máximo uma vez por hora por cliente, não a cada poll. Acompanhar consumo real do Turso e da Vercel por pelo menos sete dias antes de precificar ou ampliar. A bomba acrescenta consultas de contador e escritas de amostras, normalmente uma vez por minuto ou nas transições observadas.
 
 ## Reemitir provision.json
 
@@ -107,3 +121,7 @@ Validação desta correção: `python tests/installer.test.py`; `c++ -std=c++17 
 ### Centrais DevKit 1.1.2
 
 A resposta HTTPS usa um pool JSON limitado ao maior bloco livre menos 2 KB, até 48 KB. Evita falha de alocação fixa de 48 KB com blocos de 42–47 KB observados no DevKit. Falha de parsing continua impedindo processamento de comandos; CLOUD_OK identifica resposta validada, enquanto HTTPS 200 sozinho confirma apenas a resposta HTTP. Conferir na placa a sincronização e estabilidade após gravar.
+
+### Centrais 1.1.3 (fonte)
+
+O fonte da central passa a enviar a saúde da placa no poll (RSSI, heap, tempo ligada e motivo do reset), usada pela supervisão acima. Os pacotes `.zip` publicados continuam os anteriores até serem recompilados e validados na placa; o servidor aceita centrais sem esse campo, então não há pressa nem incompatibilidade na atualização.
