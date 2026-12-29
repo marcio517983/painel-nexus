@@ -122,6 +122,6 @@ Validação desta correção: `python tests/installer.test.py`; `c++ -std=c++17 
 
 A resposta HTTPS usa um pool JSON limitado ao maior bloco livre menos 2 KB, até 48 KB. Evita falha de alocação fixa de 48 KB com blocos de 42–47 KB observados no DevKit. Falha de parsing continua impedindo processamento de comandos; CLOUD_OK identifica resposta validada, enquanto HTTPS 200 sozinho confirma apenas a resposta HTTP. Conferir na placa a sincronização e estabilidade após gravar.
 
-### Centrais 1.1.3 (fonte)
+### Centrais 1.1.3
 
-O fonte da central passa a enviar a saúde da placa no poll (RSSI, heap, tempo ligada e motivo do reset), usada pela supervisão acima. Os pacotes `.zip` publicados continuam os anteriores até serem recompilados e validados na placa; o servidor aceita centrais sem esse campo, então não há pressa nem incompatibilidade na atualização.
+A central passa a enviar a saúde da placa no poll (RSSI, heap, tempo ligada e motivo do reset), usada pela supervisão acima. Os pacotes `.zip` dos quatro perfis centrais (devkit-central, devkit-hub, s3-central e s3-hub) já foram recompilados e reempacotados na versão 1.1.3, com CRC e SHA-256 conferidos no catálogo; os escravos permanecem 1.1.0. **Ainda aguardam validação física na placa** — conferir sincronização, saúde no painel e estabilidade — antes de distribuir ou instalar em cliente. O servidor aceita centrais sem esse campo, então não há pressa nem incompatibilidade na atualização.
