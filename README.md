@@ -13,7 +13,7 @@ Servidor Node.js na Vercel, banco Turso/libSQL e firmwares físicos em `firmware
 | devkit-slave | Somente escravo | 4 | 4 | 1 |
 | c3-slave | Somente escravo | 2 | 2 | Nenhum |
 
-S3 nunca é escravo e C3 nunca é central. Só centrais recebem credenciais HTTPS do Master. Escravos usam ESP-NOW criptografado e chaves individuais de pareamento, transferidas via USB. As chaves de rádio não são armazenadas no Master. Veja `firmware/family/LEIA-ME.md` para pinagem, pacotes e instalação.
+S3 nunca é escravo e C3 nunca é central. Só centrais recebem credenciais HTTPS do Master. Escravos usam ESP-NOW criptografado e chaves individuais de pareamento, transferidas via USB. As chaves de rádio não são armazenadas no Master. Veja `firmware/family/LEIA-ME.md` para pinagem, pacotes e instalação. Para gravar e configurar pela janela, sem terminal, use o instalador em `tools/nexus-installer` (Python/Tkinter, empacotável como `.exe` no Windows).
 
 Master administra clientes, perfis, mapeamento físico e síndicos. Síndico administra moradores e acompanha acessos/monitoramento somente do próprio condomínio. Morador recebe apenas acessos autorizados e convites temporários; histórico de atividades não é exposto a moradores ou visitantes. Convites online herdam apenas permissões do anfitrião e são revogáveis, com validade máxima de sete dias.
 
@@ -124,4 +124,4 @@ A resposta HTTPS usa um pool JSON limitado ao maior bloco livre menos 2 KB, até
 
 ### Centrais 1.1.3
 
-A central passa a enviar a saúde da placa no poll (RSSI, heap, tempo ligada e motivo do reset), usada pela supervisão acima. Os pacotes `.zip` dos quatro perfis centrais (devkit-central, devkit-hub, s3-central e s3-hub) já foram recompilados e reempacotados na versão 1.1.3, com CRC e SHA-256 conferidos no catálogo; os escravos permanecem 1.1.0. **Ainda aguardam validação física na placa** — conferir sincronização, saúde no painel e estabilidade — antes de distribuir ou instalar em cliente. O servidor aceita centrais sem esse campo, então não há pressa nem incompatibilidade na atualização.
+A central passa a enviar a saúde da placa no poll (RSSI, heap, tempo ligada e motivo do reset), usada pela supervisão acima. Os pacotes `.zip` dos quatro perfis centrais (devkit-central, devkit-hub, s3-central e s3-hub) já foram recompilados e reempacotados na versão 1.1.3, com CRC e SHA-256 conferidos no catálogo; os escravos permanecem 1.1.0, reempacotados do mesmo fonte para trazer o mapa NVS no manifesto/catálogo e permitir a gravação pelo instalador e pelo `gravar.py`. **Ainda aguardam validação física na placa** — conferir sincronização, saúde no painel e estabilidade — antes de distribuir ou instalar em cliente. O servidor aceita centrais sem esse campo, então não há pressa nem incompatibilidade na atualização.
